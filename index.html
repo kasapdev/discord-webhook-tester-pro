@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="Visually build and send-test Discord webhook messages and embeds with a live Discord-styled preview — fast, private, offline.">
+  <title>Discord Webhook Tester — Web Utility Suite</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar container">
+    <a class="brand" href="https://github.com/kasapdev/web-utility-suite" aria-label="Back to Web Utility Suite">
+      <span class="logo" aria-hidden="true">
+        <!-- chat bubble icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
+      </span>
+      <span class="col" style="gap:0">
+        <span>Discord Webhook Tester</span>
+        <span class="sub">Web Utility Suite</span>
+      </span>
+    </a>
+    <span class="spacer"></span>
+
+    <button class="btn btn--icon" data-shortcut-help title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2"/>
+        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/>
+      </svg>
+    </button>
+    <button class="btn btn--icon" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- Webhook connection panel -->
+    <section class="panel fade-in" aria-label="Webhook connection">
+      <h2 class="panel-title">Webhook</h2>
+
+      <div class="field">
+        <label for="webhookUrl">Webhook URL</label>
+        <div class="row gap-2" style="align-items:stretch">
+          <input type="password" id="webhookUrl" class="mono flex-1" placeholder="https://discord.com/api/webhooks/…/…" autocomplete="off" spellcheck="false">
+          <button id="btnToggleUrl" class="btn btn--icon" type="button" title="Show/hide URL" aria-label="Show or hide webhook URL">
+            <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.62 21.62 0 0 1 5.06-6.06M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a21.64 21.64 0 0 1-3.22 4.44M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+          </button>
+        </div>
+        <span id="urlHint" class="muted" style="font-size:12px"></span>
+      </div>
+
+      <p class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Your webhook URL is stored only in your browser's local storage and is sent directly to Discord's API when you click Send — it never passes through any other server.
+      </p>
+
+      <div class="row gap-3 wrap" style="margin-top:var(--space-4)">
+        <button id="btnSend" class="btn btn--primary" title="Send test message (Ctrl/Cmd+Enter)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+          Send Test
+        </button>
+        <button id="btnCopyPayload" class="btn" title="Copy JSON payload (Ctrl/Cmd+C)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy JSON
+        </button>
+        <button id="btnClear" class="btn btn--ghost" title="Clear the form">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          Clear
+        </button>
+        <span class="spacer"></span>
+        <span id="sendStatus" class="badge" hidden></span>
+      </div>
+
+      <div id="errorPanel" class="error-panel" role="alert" hidden>
+        <div class="error-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          <strong>Discord returned an error</strong>
+          <span id="errorCode" class="badge badge--danger mono"></span>
+        </div>
+        <p id="errorMsg" class="error-msg mono"></p>
+      </div>
+    </section>
+
+    <!-- Two-column layout: builder + preview -->
+    <div class="builder-layout rise">
+      <!-- Builder -->
+      <section class="panel builder-panel" aria-label="Message builder">
+        <h2 class="panel-title">Message</h2>
+
+        <div class="field">
+          <div class="row between center">
+            <label for="content">Content</label>
+            <span id="contentCounter" class="muted mono" style="font-size:12px">0 / 2000</span>
+          </div>
+          <textarea id="content" rows="3" maxlength="2000" placeholder="Plain message text (optional if you fill in an embed)…"></textarea>
+        </div>
+
+        <div class="row gap-4 wrap">
+          <div class="field flex-1">
+            <label for="username">Username override</label>
+            <input type="text" id="username" placeholder="Webhook default">
+          </div>
+          <div class="field flex-1">
+            <label for="avatarUrl">Avatar URL override</label>
+            <input type="url" id="avatarUrl" placeholder="https://…/avatar.png">
+          </div>
+        </div>
+
+        <hr>
+
+        <h3 class="section-title">Embed</h3>
+
+        <div class="row gap-4 wrap">
+          <div class="field flex-1">
+            <label for="embedTitle">Title</label>
+            <input type="text" id="embedTitle" placeholder="Embed title" maxlength="256">
+          </div>
+          <div class="field flex-1">
+            <label for="embedTitleUrl">Title URL</label>
+            <input type="url" id="embedTitleUrl" placeholder="https://… (makes title a link)">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="embedDescription">Description</label>
+          <textarea id="embedDescription" rows="3" maxlength="4096" placeholder="Embed description…"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="embedColorHex">Color</label>
+          <div class="row gap-2 center">
+            <input type="color" id="embedColor" value="#5865f2" aria-label="Embed color picker">
+            <input type="text" id="embedColorHex" class="mono" value="#5865F2" maxlength="7" style="max-width:120px" aria-label="Embed color hex value">
+          </div>
+        </div>
+
+        <div class="row gap-4 wrap">
+          <div class="field flex-1">
+            <label for="authorName">Author name</label>
+            <input type="text" id="authorName" placeholder="Author name" maxlength="256">
+          </div>
+          <div class="field flex-1">
+            <label for="authorIcon">Author icon URL</label>
+            <input type="url" id="authorIcon" placeholder="https://…/icon.png">
+          </div>
+        </div>
+
+        <div class="row gap-4 wrap">
+          <div class="field flex-1">
+            <label for="imageUrl">Image URL</label>
+            <input type="url" id="imageUrl" placeholder="https://…/large-image.png">
+          </div>
+          <div class="field flex-1">
+            <label for="thumbnailUrl">Thumbnail URL</label>
+            <input type="url" id="thumbnailUrl" placeholder="https://…/thumb.png">
+          </div>
+        </div>
+
+        <div class="row gap-4 wrap">
+          <div class="field flex-1">
+            <label for="footerText">Footer text</label>
+            <input type="text" id="footerText" placeholder="Footer text" maxlength="2048">
+          </div>
+          <div class="field flex-1">
+            <label for="footerIcon">Footer icon URL</label>
+            <input type="url" id="footerIcon" placeholder="https://…/footer-icon.png">
+          </div>
+        </div>
+
+        <label class="check">
+          <span class="switch">
+            <input type="checkbox" id="includeTimestamp">
+            <span class="track"></span><span class="thumb"></span>
+          </span>
+          <span class="secondary">Include current timestamp</span>
+        </label>
+
+        <hr>
+
+        <div class="row between center">
+          <h3 class="section-title" style="margin:0">Fields</h3>
+          <button id="btnAddField" class="btn btn--sm" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Add field
+          </button>
+        </div>
+        <div id="fieldRows" class="field-rows"></div>
+        <p id="fieldsEmpty" class="muted" style="font-size:13px">No fields yet — click "Add field" to add name/value pairs.</p>
+      </section>
+
+      <!-- Preview -->
+      <section class="panel preview-panel" aria-label="Discord preview">
+        <h2 class="panel-title">Preview</h2>
+        <p class="muted" style="font-size:12.5px;margin-top:-6px">This mimics how Discord will render your message.</p>
+
+        <div class="discord-message">
+          <div class="discord-avatar" aria-hidden="true">
+            <img id="previewAvatar" alt="" hidden>
+            <svg id="previewAvatarFallback" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+          </div>
+          <div class="discord-body">
+            <div class="discord-header">
+              <span id="previewUsername" class="discord-username">Webhook</span>
+              <span class="badge discord-app-badge">APP</span>
+            </div>
+            <p id="previewContent" class="discord-content"></p>
+
+            <div id="previewEmbed" class="discord-embed" hidden>
+              <div class="discord-embed-accent"></div>
+              <div class="discord-embed-body">
+                <div id="previewEmbedAuthor" class="discord-embed-author" hidden>
+                  <img id="previewEmbedAuthorIcon" alt="" hidden>
+                  <span id="previewEmbedAuthorName"></span>
+                </div>
+                <a id="previewEmbedTitle" class="discord-embed-title" hidden></a>
+                <p id="previewEmbedDescription" class="discord-embed-description" hidden></p>
+                <div id="previewEmbedFields" class="discord-embed-fields" hidden></div>
+                <img id="previewEmbedImage" class="discord-embed-image" alt="" hidden>
+                <div id="previewEmbedThumbnailWrap" class="discord-embed-thumbnail-wrap" hidden>
+                  <img id="previewEmbedThumbnail" alt="">
+                </div>
+                <div id="previewEmbedFooter" class="discord-embed-footer" hidden>
+                  <img id="previewEmbedFooterIcon" alt="" hidden>
+                  <span id="previewEmbedFooterText"></span>
+                  <span id="previewEmbedFooterDot" hidden>&bull;</span>
+                  <span id="previewEmbedTimestamp"></span>
+                </div>
+              </div>
+            </div>
+
+            <div id="previewEmpty" class="empty" style="padding:var(--space-6) var(--space-2)">
+              <p>Nothing to preview yet — start typing a message or embed.</p>
+            </div>
+          </div>
+        </div>
+
+        <hr>
+
+        <div class="row between center">
+          <h3 class="section-title" style="margin:0">Raw JSON payload</h3>
+        </div>
+        <pre id="payloadPreview" class="payload-preview mono"></pre>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer container">
+    Part of the <a href="https://github.com/kasapdev/web-utility-suite">Web Utility Suite</a> · MIT Licensed
+  </footer>
+
+  <!-- Shortcuts help modal -->
+  <div id="helpBackdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="row between center" style="margin-bottom:var(--space-4)">
+        <h3 id="helpTitle" style="margin:0">Keyboard shortcuts</h3>
+        <button id="helpClose" class="btn btn--icon btn--ghost" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <table class="shortcut-table">
+        <tbody id="shortcutRows"></tbody>
+      </table>
+      <p class="muted" style="margin:var(--space-4) 0 0;font-size:13px">Tip: <kbd>mod</kbd> means <kbd>Ctrl</kbd> on Windows/Linux and <kbd>⌘</kbd> on macOS.</p>
+    </div>
+  </div>
+
+  <script src="assets/js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
