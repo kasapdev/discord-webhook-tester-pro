@@ -162,6 +162,21 @@
     if (key === 'space') key = ' ';
     return pressed === key;
   }
+  /* True if the user currently has a non-empty text selection, either inside
+     a focused input/textarea or anywhere else on the page. Used to make sure
+     a registered Ctrl/Cmd+C shortcut never steals the browser's native copy
+     of selected text. */
+  function hasTextSelection() {
+    var active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+      try {
+        if (typeof active.selectionStart === 'number' && active.selectionStart !== active.selectionEnd) return true;
+      } catch (e) { /* some input types (color, checkbox, ...) throw on access */ }
+    }
+    var sel = window.getSelection && window.getSelection();
+    return !!(sel && sel.toString().length > 0);
+  }
+
   document.addEventListener('keydown', function (e) {
     var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
     var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
@@ -170,6 +185,9 @@
       /* Always allow combos that use a modifier; bare keys ignored while typing */
       var usesMod = /ctrl|cmd|mod|alt/.test(s.combo.toLowerCase());
       if (typing && !usesMod) continue;
+      /* Never hijack Ctrl/Cmd+C while the user has text selected — that must
+         perform the native browser copy, not a registered app shortcut. */
+      if (usesMod && /(^|\+)c$/.test(s.combo.toLowerCase()) && hasTextSelection()) continue;
       if (comboMatches(e, s.combo)) { e.preventDefault(); s.handler(e); return; }
     }
   });
